@@ -21,8 +21,8 @@ if [ -r "$STOP_FILE" ]; then
     v=$(sed -n 's/^NAME=//p' "$STOP_FILE" | head -1); [ -n "$v" ] && NAME="$v"
 fi
 
-WIDTH=800
-HEIGHT=600
+WIDTH=600   # PocketBook 622: Display 800x600, Logos werden hochkant 600x800 erwartet
+HEIGHT=800
 INTERVAL="${INTERVAL:-60}"
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

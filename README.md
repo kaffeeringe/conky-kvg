@@ -92,7 +92,7 @@ Alternativen: KWGT/Kustom-Widget (`$wg(url, jsonpath)$`), Termux + Termux:Widget
 
 ## PocketBook-eInk-Reader als Abfahrtsanzeige
 
-`bin/kvg-ereader.sh` rendert die PWA (`app/widget.html`) headless mit Chromium auf 800x600 (PocketBook 622), wandelt das Ergebnis in ein Graustufen-PNG/BMP um und kopiert es auf den per USB gemounteten Reader (`system/logo/logo.bmp` als Standby-Bild plus `kvg-abfahrten.png` im Stammverzeichnis). Haltestelle wie gewohnt über `~/.config/conky/kvg-stop.conf`.
+`bin/kvg-ereader.sh` rendert die PWA (`app/widget.html`) headless mit Chromium auf 600x800 (PocketBook 622, Logo-Format), wandelt das Ergebnis in ein Graustufen-PNG/BMP um und kopiert es auf den per USB gemounteten Reader (`system/logo/logo.bmp` als Standby-Bild plus `kvg-abfahrten.png` im Stammverzeichnis). Haltestelle wie gewohnt über `~/.config/conky/kvg-stop.conf`.
 
 ```bash
 sudo apt install chromium imagemagick jq
