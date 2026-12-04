@@ -14,7 +14,7 @@ CC      := $(CROSS_COMPILE)gcc
 PB_SDK  ?= $(HOME)/pocketbook-sdk/SDK_481/arm-obreey-linux-gnueabi/sysroot/usr/local
 
 CFLAGS  ?= -O2 -Wall -Wextra -I$(PB_SDK)/include -I$(PB_SDK)/include/freetype2 -I$(PB_SDK)/../include -I$(PB_SDK)/../include/freetype2
-LDFLAGS ?= -L$(PB_SDK)/lib
+LDFLAGS ?= -L$(PB_SDK)/lib -Wl,--allow-shlib-undefined
 LDLIBS  ?= -linkview $(PB_SDK)/../lib/libfreetype.so $(PB_SDK)/../lib/libz.so -lm
 
 APP := kvg-ereader.app
