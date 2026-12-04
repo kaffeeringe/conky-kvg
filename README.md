@@ -14,6 +14,7 @@ conky/kvg.lua               Lua: API-Abruf (Cache 30 s), Formatierung, Lauftext
 conky/kvg-stop.conf.example Haltestelle konfigurieren (STOP/NAME)
 bin/kvg-abfahrten.sh        Fallback ohne Lua (curl+jq+awk)
 bin/kvg-ereader.sh          Rendert Abfahrten als Bild für PocketBook-eInk-Reader
+ereader-app/                Native inkview-App: fragt die API auf dem Reader selbst ab (6–22 Uhr, 60 s)
 app/widget.html             PWA fürs Handy (gleiches Design, lokale Fonts, Suche)
 app/manifest.webmanifest    PWA-Manifest
 app/fonts/                  Doto (woff2) + DejaVu Sans Mono (ttf), lokal gebundelt
@@ -104,6 +105,8 @@ kvg-ereader.sh --loop          # oder Dauerschleife (INTERVAL=60, Standard 60 s)
 ```
 
 Das Display aktualisiert sich, sobald das Standby-Bild neu geladen wird (Gerät aufwecken).
+
+**Autark ohne Laptop:** `ereader-app/` baut eine native PocketBook-App (`kvg-ereader.app`, Cross-Compile mit ARM-Toolchain, siehe `ereader-app/README.md`), die per WLAN direkt die KVG-API abruft und zwischen 6:00 und 22:00 Uhr alle 60 s das eInk-Display aktualisiert.
 
 ## API-Referenz & Haltestellenliste
 
