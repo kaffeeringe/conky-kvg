@@ -53,6 +53,16 @@ static void load_conf(void) {
     fclose(f);
 }
 
+static ifont *open_font_fallback(int size) {
+    static const char *candidates[] = { "LiberationMono", "LiberationSans", "Droid Sans", "DejaVu Sans", NULL };
+    for (int i = 0; candidates[i]; i++) {
+        ifont *f = OpenFont(candidates[i], size, 1);
+        if (f)
+            return f;
+    }
+    return OpenFont(DEFAULTFONTM, size, 1);
+}
+
 static void fetch_and_update(void) {
     if (!in_active_window())
         return;
@@ -76,6 +86,8 @@ static void on_timer(void) {
 }
 
 static void render(void) {
+    if (!font || !font_title)
+        return;
     int w = ScreenWidth();
     int h = ScreenHeight();
     FillArea(0, 0, w, h, WHITE);
@@ -123,10 +135,9 @@ static int main_handler(int type, int par1, int par2) {
     switch (type) {
     case EVT_INIT:
         load_conf();
-        font = OpenFont(DEFAULTFONTM, FONT_SIZE, 1);
-        font_title = OpenFont(DEFAULTFONTM, TITLE_SIZE, 1);
-        fetch_and_update();
-        SetWeakTimer("kvg", on_timer, REFRESH_MS);
+        font = open_font_fallback(FONT_SIZE);
+        font_title = open_font_fallback(TITLE_SIZE);
+        SetWeakTimer("kvg", on_timer, 1000);
         break;
     case EVT_SHOW:
         render();
