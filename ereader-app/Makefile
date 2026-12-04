@@ -27,8 +27,8 @@ $(APP): $(SRC) $(HDR)
 	$(CC) $(CFLAGS) -o $@ $(SRC) $(LDFLAGS) $(LDLIBS)
 
 install: $(APP)
-	cp $(APP) "$(DEST)/applications/"
-	chmod +x "$(DEST)/applications/$(APP)"
+	cp $(APP) "$(DEST)/applications/kvg-ereader.bin"
+	printf '#!/bin/sh\nexec /mnt/ext1/applications/kvg-ereader.bin\n' > "$(DEST)/applications/$(APP)"
 
 clean:
 	rm -f $(APP)
