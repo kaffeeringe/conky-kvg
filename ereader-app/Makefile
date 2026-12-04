@@ -28,6 +28,7 @@ $(APP): $(SRC) $(HDR)
 
 install: $(APP)
 	cp $(APP) "$(DEST)/applications/"
+	chmod +x "$(DEST)/applications/$(APP)"
 
 clean:
 	rm -f $(APP)
