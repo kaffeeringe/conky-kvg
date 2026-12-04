@@ -1,4 +1,5 @@
 #include <inkview.h>
+#include <stdarg.h>
 
 #include "kvg_json.h"
 
@@ -29,6 +30,22 @@ static ifont *font = NULL;
 static ifont *font_title = NULL;
 
 static void render(void);
+
+static void dbg_log(const char *fmt, ...) {
+    FILE *f = fopen(FLASHDIR "/kvg-ereader.log", "a");
+    if (!f)
+        return;
+    time_t now = time(NULL);
+    char ts[32];
+    strftime(ts, sizeof ts, "%H:%M:%S", localtime(&now));
+    fprintf(f, "[%s] ", ts);
+    va_list ap;
+    va_start(ap, fmt);
+    vfprintf(f, fmt, ap);
+    va_end(ap);
+    fputc('\n', f);
+    fclose(f);
+}
 
 static int in_active_window(void) {
     time_t now = time(NULL);
@@ -69,10 +86,15 @@ static void fetch_and_update(void) {
     char url[256];
     snprintf(url, sizeof url, API_BASE "%s&mode=departure", stop_id);
     int size = 0;
+    dbg_log("fetch start %s", url);
     char *data = QuickDownload(url, &size, FETCH_TIMEOUT_S);
-    if (!data)
+    if (!data) {
+        dbg_log("fetch failed (no data)");
         return;
+    }
+    dbg_log("fetch ok, %d bytes", size);
     dep_count = kvg_parse_departures(data, deps, KVG_MAX_DEPS);
+    dbg_log("parsed %d departures", dep_count);
     free(data);
     time_t now = time(NULL);
     strftime(last_update, sizeof last_update, "%H:%M", localtime(&now));
@@ -81,6 +103,7 @@ static void fetch_and_update(void) {
 }
 
 static void on_timer(void) {
+    dbg_log("timer fired, active=%d", in_active_window());
     fetch_and_update();
     SetWeakTimer("kvg", on_timer, REFRESH_MS);
 }
@@ -134,19 +157,24 @@ static int main_handler(int type, int par1, int par2) {
     (void)par2;
     switch (type) {
     case EVT_INIT:
+        dbg_log("EVT_INIT stop=%s name=%s", stop_id, stop_name);
         load_conf();
         font = open_font_fallback(FONT_SIZE);
         font_title = open_font_fallback(TITLE_SIZE);
+        dbg_log("fonts: %p %p", (void *)font, (void *)font_title);
         SetWeakTimer("kvg", on_timer, 1000);
         break;
     case EVT_SHOW:
+        dbg_log("EVT_SHOW");
         render();
         break;
     case EVT_KEYPRESS:
+        dbg_log("EVT_KEYPRESS %d", par1);
         if (par1 == IV_KEY_BACK || par1 == IV_KEY_POWER)
             CloseApp();
         break;
     case EVT_EXIT:
+        dbg_log("EVT_EXIT");
         ClearTimer(on_timer);
         if (font)
             CloseFont(font);
