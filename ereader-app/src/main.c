@@ -170,6 +170,7 @@ static int main_handler(int type, int par1, int par2) {
     switch (type) {
     case EVT_INIT:
         dbg_log("EVT_INIT stop=%s name=%s", stop_id, stop_name);
+        Message(ICON_INFORMATION, "KVG", "EVT_INIT", 2000);
         load_conf();
         font = open_font_fallback(FONT_SIZE);
         font_title = open_font_fallback(TITLE_SIZE);
@@ -200,6 +201,7 @@ static int main_handler(int type, int par1, int par2) {
 int main(int argc, char **argv) {
     (void)argc;
     (void)argv;
+    Message(ICON_INFORMATION, "KVG", "app gestartet (main)", 3000);
     InkViewMain(main_handler);
     return 0;
 }
