@@ -15,7 +15,7 @@ PB_SDK  ?= $(HOME)/pocketbook-sdk/SDK_481/arm-obreey-linux-gnueabi/sysroot/usr/l
 
 CFLAGS  ?= -O2 -Wall -Wextra -I$(PB_SDK)/include -I$(PB_SDK)/include/freetype2 -I$(PB_SDK)/../include -I$(PB_SDK)/../include/freetype2
 LDFLAGS ?= -L$(PB_SDK)/lib -Wl,--allow-shlib-undefined
-LDLIBS  ?= -linkview -Wl,-Bstatic -lc -Wl,-Bdynamic $(PB_SDK)/../lib/libfreetype.so $(PB_SDK)/../lib/libz.so -lm
+LDLIBS  ?= -linkview -static-libgcc -Wl,-Bstatic -lc -Wl,-Bdynamic $(PB_SDK)/../lib/libfreetype.so $(PB_SDK)/../lib/libz.so -lm
 
 APP := kvg-ereader.app
 SRC := src/main.c src/kvg_json.c
@@ -27,8 +27,8 @@ $(APP): $(SRC) $(HDR)
 	$(CC) $(CFLAGS) -o $@ $(SRC) $(LDFLAGS) $(LDLIBS)
 
 install: $(APP)
-	cp $(APP) "$(DEST)/applications/$(APP)"
-	rm -f "$(DEST)/applications/kvg-ereader.bin"
+	cp $(APP) "$(DEST)/applications/kvg-ereader.bin"
+	printf '#!/bin/sh\nexec /mnt/ext1/applications/kvg-ereader.bin\n' > "$(DEST)/applications/$(APP)"
 
 clean:
 	rm -f $(APP)
