@@ -14,7 +14,7 @@ CC      := $(CROSS_COMPILE)gcc
 
 CFLAGS  ?= -O2 -Wall -Wextra -I$(PB_SDK)/include -I$(PB_SDK)/include/freetype2 -I$(PB_SDK)/../include -I$(PB_SDK)/../include/freetype2
 LDFLAGS ?= -L$(PB_SDK)/lib -Wl,--allow-shlib-undefined
-LDLIBS  ?= -linkview -lfreetype -lz -lm
+LDLIBS  ?= -linkview $(PB_SDK)/../lib/libfreetype.so $(PB_SDK)/../lib/libz.so -lm
 
 APP := kvg-ereader.app
 SRC := src/main.c src/kvg_json.c
