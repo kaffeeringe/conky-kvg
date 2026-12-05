@@ -201,7 +201,6 @@ static int main_handler(int type, int par1, int par2) {
 int main(int argc, char **argv) {
     (void)argc;
     (void)argv;
-    Message(ICON_INFORMATION, "KVG", "app gestartet (main)", 3000);
     InkViewMain(main_handler);
     return 0;
 }
