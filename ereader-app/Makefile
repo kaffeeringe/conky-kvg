@@ -27,7 +27,7 @@ $(APP): $(SRC) $(HDR)
 
 install: $(APP)
 	cp $(APP) "$(DEST)/applications/kvg-ereader.bin"
-	printf '#!/bin/sh\necho wrapper-start >> /mnt/ext1/kvg.err\n/mnt/ext1/applications/kvg-ereader.bin 2>>/mnt/ext1/kvg.err\necho "exit=$?" >> /mnt/ext1/kvg.err\n' > "$(DEST)/applications/$(APP)"
+	printf '#!/bin/sh\necho wrapper-start >> /mnt/ext1/kvg.err\n/mnt/ext1/applications/kvg-ereader.bin 2>>/mnt/ext1/kvg.err\necho "exit=$$?" >> /mnt/ext1/kvg.err\n' > "$(DEST)/applications/$(APP)"
 
 clean:
 	rm -f $(APP)
