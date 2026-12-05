@@ -31,20 +31,26 @@ static ifont *font_title = NULL;
 
 static void render(void);
 
+#define DBG_LINES 6
+static char dbg_ring[DBG_LINES][80];
+static int dbg_n = 0;
+
 static void dbg_log(const char *fmt, ...) {
-    FILE *f = fopen(FLASHDIR "/kvg-ereader.log", "a");
-    if (!f)
-        return;
-    time_t now = time(NULL);
-    char ts[32];
-    strftime(ts, sizeof ts, "%H:%M:%S", localtime(&now));
-    fprintf(f, "[%s] ", ts);
+    char msg[80];
     va_list ap;
     va_start(ap, fmt);
-    vfprintf(f, fmt, ap);
+    vsnprintf(msg, sizeof msg, fmt, ap);
     va_end(ap);
-    fputc('\n', f);
-    fclose(f);
+    snprintf(dbg_ring[dbg_n % DBG_LINES], sizeof dbg_ring[0], "%s", msg);
+    dbg_n++;
+    FILE *f = fopen(FLASHDIR "/kvg-ereader.log", "a");
+    if (f) {
+        time_t now = time(NULL);
+        char ts[32];
+        strftime(ts, sizeof ts, "%H:%M:%S", localtime(&now));
+        fprintf(f, "[%s] %s\n", ts, msg);
+        fclose(f);
+    }
 }
 
 static int in_active_window(void) {
@@ -149,7 +155,13 @@ static void render(void) {
         SetFont(font, LGRAY);
         char footer[64];
         snprintf(footer, sizeof footer, "Stand: %s", last_update);
-        DrawString(MARGIN, h - MARGIN, footer);
+        DrawString(MARGIN, h - MARGIN - 2 * ROW_H, footer);
+    }
+    SetFont(font, LGRAY);
+    for (int i = 0; i < DBG_LINES; i++) {
+        int idx = dbg_n - DBG_LINES + i;
+        if (idx >= 0)
+            DrawString(MARGIN, h - MARGIN - (DBG_LINES - 1 - i) * 18, dbg_ring[idx % DBG_LINES]);
     }
 }
 
