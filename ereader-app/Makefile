@@ -9,8 +9,8 @@
 #   make clean
 
 PB_SDK  ?= $(HOME)/pocketbook-sdk/SDK_481/arm-obreey-linux-gnueabi/sysroot/usr/local
-CROSS_COMPILE ?= $(PB_SDK)/../../../bin/arm-obreey-linux-gnueabi-
-CC      := $(CROSS_COMPILE)gcc
+TOOLCHAIN_BIN ?= $(PB_SDK)/../../../bin
+CC      := $(TOOLCHAIN_BIN)/gcc
 
 CFLAGS  ?= -O2 -Wall -Wextra -I$(PB_SDK)/include -I$(PB_SDK)/include/freetype2 -I$(PB_SDK)/../include -I$(PB_SDK)/../include/freetype2
 LDFLAGS ?= -L$(PB_SDK)/lib -Wl,--allow-shlib-undefined
