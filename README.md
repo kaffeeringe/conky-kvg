@@ -13,6 +13,8 @@ conky/conky.conf            Conky-Konfiguration (Farben, Transparenz, Fonts, Lay
 conky/kvg.lua               Lua: API-Abruf (Cache 30 s), Formatierung, Lauftext
 conky/kvg-stop.conf.example Haltestelle konfigurieren (STOP/NAME)
 bin/kvg-abfahrten.sh        Fallback ohne Lua (curl+jq+awk)
+bin/kvg-ereader.sh          Rendert Abfahrten als Bild für PocketBook-eInk-Reader
+ereader-app/                Native inkview-App: fragt die API auf dem Reader selbst ab (6–22 Uhr, 60 s)
 app/widget.html             PWA fürs Handy (gleiches Design, lokale Fonts, Suche)
 app/manifest.webmanifest    PWA-Manifest
 app/fonts/                  Doto (woff2) + DejaVu Sans Mono (ttf), lokal gebundelt
@@ -88,6 +90,23 @@ Conky läuft nur unter X11 – auf dem Handy nimmst Du die Web-App in `app/widge
 3. **Haltestelle wechseln (ohne ID):** Suchfeld oben (Autovervollständigung aus `docs/haltestellen-kiel.csv`, nur Namen, keine Nummern; Schrift DejaVu Sans Mono; per ☰/✕-Button rechts oben ausblendbar → Original-Look, gemerkt in `localStorage`). Auswahl landet in `localStorage` und in der URL (`?stop=…&name=…`) – Priorität: URL > localStorage > Default (Hbf `2387`). Zum Teilen einfach URL mit Parametern.
 
 Alternativen: KWGT/Kustom-Widget (`$wg(url, jsonpath)$`), Termux + Termux:Widget (führt `bin/kvg-abfahrten.sh` aus), fertige Apps (NAH.SH-App, mobil.kielregion.de als PWA, kiel-live).
+
+## PocketBook-eInk-Reader als Abfahrtsanzeige
+
+`bin/kvg-ereader.sh` rendert die PWA (`app/widget.html`) headless mit Chromium auf 600x800 (PocketBook 622, Logo-Format), wandelt das Ergebnis in ein Graustufen-PNG/BMP um und kopiert es auf den per USB gemounteten Reader (`system/logo/logo.bmp` als Standby-Bild plus `kvg-abfahrten.png` im Stammverzeichnis). Haltestelle wie gewohnt über `~/.config/conky/kvg-stop.conf`.
+
+```bash
+sudo apt install chromium imagemagick jq
+cp bin/kvg-ereader.sh ~/.local/bin/
+kvg-ereader.sh                 # einmalig; Ziel wird automatisch erkannt
+kvg-ereader.sh --loop          # oder Dauerschleife (INTERVAL=60, Standard 60 s)
+# cron (alle 2 min):
+*/2 * * * * ~/.local/bin/kvg-ereader.sh
+```
+
+Das Display aktualisiert sich, sobald das Standby-Bild neu geladen wird (Gerät aufwecken).
+
+**Autark ohne Laptop:** `ereader-app/` baut eine native PocketBook-App (`kvg-ereader.app`, Cross-Compile mit ARM-Toolchain, siehe `ereader-app/README.md`), die per WLAN direkt die KVG-API abruft und zwischen 6:00 und 22:00 Uhr alle 60 s das eInk-Display aktualisiert.
 
 ## API-Referenz & Haltestellenliste
 
